@@ -1,0 +1,4 @@
+﻿,Doğruluk,Kesinlik,Duyarlılık,F1,Doğru normal,Yanlış alarm,Kaçan,Yakalanan
+Hep çoğunluk sınıfı,0.99,0.0,0.0,0.0,4950,0,50,0
+Lojistik regresyon,0.99,0.5,0.06,0.107,4947,3,47,3
+Lojistik regresyon + class_weight,0.859,0.063,0.94,0.117,4246,704,3,47
