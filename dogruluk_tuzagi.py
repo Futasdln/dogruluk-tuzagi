@@ -3,11 +3,13 @@
 
 import os
 
+import matplotlib.pyplot as plt
 import pandas as pd
 from sklearn.datasets import make_classification
 from sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
+    ConfusionMatrixDisplay,
     accuracy_score,
     confusion_matrix,
     f1_score,
@@ -23,6 +25,10 @@ SINIF_AYRIMI = 1.5  # büyüdükçe problem kolaylaşır
 TEST_ORANI = 0.25
 SINIF_AGIRLIGI = "balanced"
 TOHUM = 42  # aynı tohum = aynı sonuç
+
+# Tablodaki sütun adları
+METRIKLER = ["Doğruluk", "Kesinlik", "Duyarlılık", "F1"]
+SAYILAR = ["Doğru normal", "Yanlış alarm", "Kaçan", "Yakalanan"]
 
 
 # Sahte veriyi üretir, eğitim ve test olarak böler
@@ -84,6 +90,60 @@ def modelleri_karsilastir(tohum):
     return pd.DataFrame.from_dict(sonuclar, orient="index")
 
 
+# Önce ve sonra matrislerini yan yana çizer
+def matrisleri_ciz(once, sonra):
+    sekil, (sol, sag) = plt.subplots(1, 2, figsize=(11, 4.5), layout="constrained")
+
+    for satir, alan, baslik in [
+        (once, sol, "ÖNCE: Hep çoğunluk sınıfı"),
+        (sonra, sag, "SONRA: class_weight"),
+    ]:
+        # 4 sayıyı 2x2 tabloya çevir ve çiz
+        matris = satir[SAYILAR].to_numpy(dtype=int).reshape(2, 2)
+        cizim = ConfusionMatrixDisplay(matris, display_labels=["Normal", "Sahtekârlık"])
+        cizim.plot(ax=alan, cmap="Blues", colorbar=False, values_format="d")
+        alan.set(title=baslik, xlabel="Tahmin", ylabel="Gerçek")
+
+    sekil.savefig("outputs/confusion_matrix.png", dpi=150)
+
+
+# Dört metriği çubuk grafikle gösterir
+def grafik_ciz(tablo):
+    # .T satır ve sütunu değiştirir: yatayda metrikler olur
+    alan = tablo[METRIKLER].T.plot.bar(
+        figsize=(10, 5), rot=0, width=0.8, color=["#257de0", "#f47230", "#00b894"]
+    )
+    # Çubukların üstüne değerini yaz
+    for cubuklar in alan.containers:
+        alan.bar_label(cubuklar, fmt="%.2f")
+
+    alan.set(title="Üç modelin karşılaştırması", ylim=(0, 1.3))
+    alan.legend(loc="upper right")
+    alan.figure.savefig("outputs/metrik_grafigi.png", dpi=150)
+
+
+# "Neden %99 doğruluk iyi değil?" sorusunu 5 cümlede yanıtlar
+def aciklama_yaz(once, sonra):
+    sahte = once["Kaçan"] + once["Yakalanan"]
+    normal = once["Doğru normal"] + once["Yanlış alarm"]
+
+    metin = (
+        f"Testteki {normal + sahte:.0f} işlemin yalnızca {sahte:.0f} tanesi sahtekârlık olduğu için, "
+        f"her işleme \"normal\" diyen model %{once['Doğruluk'] * 100:.1f} doğruluk alır. "
+        f"Ancak bu model hiçbir sahtekârlığı yakalayamaz; duyarlılığı (recall) ve F1 değeri 0'dır. "
+        f"Doğruluk her doğru tahmini eşit saydığı için sonucu {normal:.0f} normal işlem belirler, "
+        f"sahtekârlıktaki hatalar görünmez. "
+        f"class_weight kullanan modelin doğruluğu %{sonra['Doğruluk'] * 100:.1f} olsa da "
+        f"{sahte:.0f} sahtekârlıktan {sonra['Yakalanan']:.0f} tanesini yakalar; "
+        f"bedeli {sonra['Yanlış alarm']:.0f} yanlış alarmdır. "
+        f"Bu yüzden dengesiz veride doğruluğa tek başına bakılmaz; "
+        f"kesinlik (precision), duyarlılık, F1 ve confusion matrix birlikte okunur."
+    )
+    with open("outputs/aciklama.md", "w", encoding="utf-8") as dosya:
+        dosya.write("# Neden %99 doğruluk iyi değil?\n\n" + metin + "\n")
+    return metin
+
+
 # ANA PROGRAM
 def main():
     os.makedirs("outputs", exist_ok=True)
@@ -92,7 +152,16 @@ def main():
     tablo = modelleri_karsilastir(TOHUM)
     tablo.round(3).to_csv("outputs/metrik_tablosu.csv", encoding="utf-8-sig")
 
+    # İlk satır "önce", son satır "sonra" modelidir
+    once = tablo.iloc[0]
+    sonra = tablo.iloc[-1]
+
+    matrisleri_ciz(once, sonra)
+    grafik_ciz(tablo)
+    metin = aciklama_yaz(once, sonra)
+
     print(tablo.round(3).to_string())
+    print("\n" + metin)
 
 
 main()
