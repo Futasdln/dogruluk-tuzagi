@@ -1,0 +1,3 @@
+# Neden %99 doğruluk iyi değil?
+
+Testteki 5000 işlemin yalnızca 50 tanesi sahtekârlık olduğu için, her işleme "normal" diyen model %99.0 doğruluk alır. Ancak bu model hiçbir sahtekârlığı yakalayamaz; duyarlılığı (recall) ve F1 değeri 0'dır. Doğruluk her doğru tahmini eşit saydığı için sonucu 4950 normal işlem belirler, sahtekârlıktaki hatalar görünmez. class_weight kullanan modelin doğruluğu %85.9 olsa da 50 sahtekârlıktan 47 tanesini yakalar; bedeli 704 yanlış alarmdır. Bu yüzden dengesiz veride doğruluğa tek başına bakılmaz; kesinlik (precision), duyarlılık, F1 ve confusion matrix birlikte okunur.
