@@ -2,3 +2,5 @@
 __pycache__/
 .env
 .omc/
+SUNUM_HAZIRLIK.md
+sunum/
