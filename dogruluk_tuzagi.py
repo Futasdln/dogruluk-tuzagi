@@ -144,6 +144,16 @@ def aciklama_yaz(once, sonra):
     return metin
 
 
+# Deneyi 10 farklı veriyle tekrarlar, ortalamasını alır
+def tohum_kontrolu():
+    tablolar = [modelleri_karsilastir(tohum) for tohum in range(1, 11)]
+    # Tabloları alt alta ekle (başına tohum numarası yaz) ve kaydet
+    hepsi = pd.concat(tablolar, keys=range(1, 11))
+    hepsi.round(3).to_csv("outputs/tohum_kontrolu.csv", encoding="utf-8-sig")
+    # Aynı modelin satırlarını ortala
+    return hepsi.groupby(level=1, sort=False)[METRIKLER].mean()
+
+
 # ANA PROGRAM
 def main():
     os.makedirs("outputs", exist_ok=True)
@@ -159,8 +169,11 @@ def main():
     matrisleri_ciz(once, sonra)
     grafik_ciz(tablo)
     metin = aciklama_yaz(once, sonra)
+    ortalama = tohum_kontrolu()
 
     print(tablo.round(3).to_string())
+    print("\n10 farklı verinin ortalaması:")
+    print(ortalama.round(3).to_string())
     print("\n" + metin)
 
 

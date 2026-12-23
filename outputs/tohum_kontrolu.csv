@@ -1,0 +1,31 @@
+﻿,,Doğruluk,Kesinlik,Duyarlılık,F1,Doğru normal,Yanlış alarm,Kaçan,Yakalanan
+1,Hep çoğunluk sınıfı,0.99,0.0,0.0,0.0,4950,0,50,0
+1,Lojistik regresyon,0.993,0.938,0.3,0.455,4949,1,35,15
+1,Lojistik regresyon + class_weight,0.888,0.07,0.84,0.13,4396,554,8,42
+2,Hep çoğunluk sınıfı,0.99,0.0,0.0,0.0,4950,0,50,0
+2,Lojistik regresyon,0.998,1.0,0.8,0.889,4950,0,10,40
+2,Lojistik regresyon + class_weight,0.969,0.241,0.96,0.386,4799,151,2,48
+3,Hep çoğunluk sınıfı,0.99,0.0,0.0,0.0,4950,0,50,0
+3,Lojistik regresyon,0.992,0.8,0.24,0.369,4947,3,38,12
+3,Lojistik regresyon + class_weight,0.867,0.06,0.84,0.112,4291,659,8,42
+4,Hep çoğunluk sınıfı,0.99,0.0,0.0,0.0,4950,0,50,0
+4,Lojistik regresyon,0.999,0.98,0.96,0.97,4949,1,2,48
+4,Lojistik regresyon + class_weight,0.986,0.408,0.98,0.576,4879,71,1,49
+5,Hep çoğunluk sınıfı,0.99,0.0,0.0,0.0,4950,0,50,0
+5,Lojistik regresyon,0.996,0.881,0.74,0.804,4945,5,13,37
+5,Lojistik regresyon + class_weight,0.976,0.29,0.98,0.447,4830,120,1,49
+6,Hep çoğunluk sınıfı,0.99,0.0,0.0,0.0,4950,0,50,0
+6,Lojistik regresyon,0.997,0.867,0.78,0.821,4944,6,11,39
+6,Lojistik regresyon + class_weight,0.964,0.213,0.96,0.349,4773,177,2,48
+7,Hep çoğunluk sınıfı,0.99,0.0,0.0,0.0,4950,0,50,0
+7,Lojistik regresyon,0.992,0.824,0.28,0.418,4947,3,36,14
+7,Lojistik regresyon + class_weight,0.899,0.087,0.96,0.159,4445,505,2,48
+8,Hep çoğunluk sınıfı,0.99,0.0,0.0,0.0,4950,0,50,0
+8,Lojistik regresyon,0.999,1.0,0.9,0.947,4950,0,5,45
+8,Lojistik regresyon + class_weight,0.963,0.209,0.98,0.345,4765,185,1,49
+9,Hep çoğunluk sınıfı,0.99,0.0,0.0,0.0,4950,0,50,0
+9,Lojistik regresyon,0.993,1.0,0.26,0.413,4950,0,37,13
+9,Lojistik regresyon + class_weight,0.821,0.045,0.84,0.086,4062,888,8,42
+10,Hep çoğunluk sınıfı,0.99,0.0,0.0,0.0,4950,0,50,0
+10,Lojistik regresyon,0.993,0.741,0.4,0.519,4943,7,30,20
+10,Lojistik regresyon + class_weight,0.937,0.133,0.96,0.234,4638,312,2,48
