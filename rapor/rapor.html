@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Doğruluk (Accuracy) Tuzağı - Proje Raporu</title>
+<style>
+  @page { size: A4; margin: 22mm 20mm 20mm; @bottom-center { content: counter(page); font: 10pt "Segoe UI", sans-serif; color: #666; } }
+  body { font: 11pt/1.5 "Segoe UI", sans-serif; color: #191919; margin: 0; }
+  h1 { font-size: 22pt; line-height: 1.2; margin: 0 0 4mm; }
+  h2 { font-size: 15pt; margin: 6mm 0 2mm; break-after: avoid; }
+  h3 { font-size: 12pt; margin: 5mm 0 1mm; break-after: avoid; }
+  p { margin: 0 0 3mm; }
+  .kunye { color: #555; margin-bottom: 5mm; }
+  .icindekiler { list-style: none; padding: 0; margin: 0; }
+  .icindekiler a { display: flex; color: inherit; text-decoration: none; padding: 0.5mm 0; border-bottom: 1px solid #e7e7e7; }
+  .icindekiler span { margin-left: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 10pt; margin: 2mm 0 4mm; break-inside: avoid; }
+  th, td { border-bottom: 1px solid #ccc; padding: 1.5mm 2mm; text-align: right; font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { text-align: left; }
+  th { border-bottom: 1.5px solid #191919; }
+  figure { margin: 3mm 0 4mm; text-align: center; break-inside: avoid; }
+  figure img { max-width: 100%; }
+  figcaption, .tablo-adi { font-size: 9.5pt; color: #555; }
+  .tablo-adi { margin: 3mm 0 0; break-after: avoid; }
+  .yeni-sayfa { break-before: page; margin-top: 0; }
+  code { font: 10pt Consolas, monospace; }
+  li { margin-bottom: 1.5mm; }
+  .icindekiler li { margin-bottom: 0; }
+</style>
+</head>
+<body>
+
+<h1>Doğruluk (Accuracy) Tuzağı</h1>
+<p class="kunye">
+  BGP 215 Bulut Bilişim ve Yapay Zekâ, bireysel proje raporu<br>
+  Öğrenci: Furkan Taşdelen, 250408066<br>
+  Öğretim görevlisi: Öğr. Gör. Mesude Ömer<br>
+  GitHub: github.com/Futasdln/dogruluk-tuzagi
+</p>
+
+<h2>İçindekiler</h2>
+<ol class="icindekiler">
+  <li><a href="#amac">1. Amaç<span>1</span></a></li>
+  <li><a href="#yontem">2. Yöntem<span>1</span></a></li>
+  <li><a href="#akis">3. Akış şeması<span>2</span></a></li>
+  <li><a href="#bulgular">4. Bulgular<span>3</span></a></li>
+  <li><a href="#yorum">5. Yorum ve sınırlılıklar<span>4</span></a></li>
+  <li><a href="#katman">6. Katman, maliyet ve risk<span>5</span></a></li>
+</ol>
+
+<h2 id="amac">1. Amaç</h2>
+<p>Bir sınıf çok seyrekse, doğruluk (accuracy) bir modelin işe yarayıp yaramadığını göstermez. Bu proje, %1'i sahtekârlık olan bir veride hiçbir şey öğrenmeyen bir modelin %99 doğruluk aldığını gösterir. Sonra gerçek bir modeli precision, recall, F1 ve <code>class_weight</code> ile değerlendirir.</p>
+
+<h2 id="yontem">2. Yöntem</h2>
+<p><b>Veri.</b> scikit-learn'ün <code>make_classification</code> fonksiyonuyla 10 özellikli 20.000 sentetik işlem üretildi. Bunların 200'ü (%1) sahtekârlıktır. Verinin %75'i eğitime, %25'i teste ayrıldı. <code>stratify=y</code> ile her iki parçada da %1 oranı korundu; testte 4950 normal işlem ve 50 sahtekârlık var.</p>
+<p><b>Modeller.</b> Üç model aynı veriyle eğitildi:</p>
+<ul>
+  <li><b>Hep çoğunluk sınıfı (önce):</b> Her işleme "normal" der.</li>
+  <li><b>Lojistik regresyon:</b> Her hatayı eşit sayar.</li>
+  <li><b>Lojistik regresyon + class_weight (sonra):</b> <code>"balanced"</code> ayarı sınıfları seyrekliğine göre ağırlıklandırır. Burada bir sahtekârlığı kaçırmak, bir normal işlemi yanlış işaretlemekten 99 kat ağır sayılır.</li>
+</ul>
+<p><b>Metrikler.</b> Precision, "sahtekârlık" denenlerin ne kadarının gerçekten sahtekârlık olduğudur: TP / (TP + FP). Recall, gerçek sahtekârlıkların ne kadarının yakalandığıdır: TP / (TP + FN). F1 bu ikisinin harmonik ortalamasıdır.</p>
+<p><b>Tekrar.</b> Sonucun tek bir veriye bağlı olup olmadığını görmek için deney 10 farklı tohumla tekrarlandı.</p>
+
+<h2 id="akis" class="yeni-sayfa">3. Akış şeması</h2>
+<figure>
+  <img src="../docs/akis_semasi.png" alt="Programın akış şeması" style="height: 205mm">
+  <figcaption>Şekil 1. Programın adımları</figcaption>
+</figure>
+
+<h2 id="bulgular" class="yeni-sayfa">4. Bulgular</h2>
+<p class="tablo-adi">Tablo 1. Önce/sonra metrikleri (test kümesi, tohum 42)</p>
+<table>
+  <tr><th>Model</th><th>Doğruluk (Accuracy)</th><th>Kesinlik (Precision)</th><th>Duyarlılık (Recall)</th><th>F1</th><th>Doğru normal (TN)</th><th>Yanlış alarm (FP)</th><th>Kaçan (FN)</th><th>Yakalanan (TP)</th></tr>
+  <tr><td>Hep çoğunluk sınıfı</td><td>0.990</td><td>0.000</td><td>0.000</td><td>0.000</td><td>4950</td><td>0</td><td>50</td><td>0</td></tr>
+  <tr><td>Lojistik regresyon</td><td>0.990</td><td>0.500</td><td>0.060</td><td>0.107</td><td>4947</td><td>3</td><td>47</td><td>3</td></tr>
+  <tr><td>Lojistik regresyon + class_weight</td><td>0.859</td><td>0.063</td><td>0.940</td><td>0.117</td><td>4246</td><td>704</td><td>3</td><td>47</td></tr>
+</table>
+<figure>
+  <img src="../outputs/confusion_matrix.png" alt="Önce ve sonra confusion matrix" style="width: 150mm">
+  <figcaption>Şekil 2. Önce ve sonra confusion matrix</figcaption>
+</figure>
+<figure>
+  <img src="../outputs/metrik_grafigi.png" alt="Üç modelin dört metriği" style="width: 145mm">
+  <figcaption>Şekil 3. Üç modelin metrikleri</figcaption>
+</figure>
+<p class="tablo-adi">Tablo 2. 10 farklı tohumun (1-10) ortalaması</p>
+<table>
+  <tr><th>Model</th><th>Doğruluk (Accuracy)</th><th>Kesinlik (Precision)</th><th>Duyarlılık (Recall)</th><th>F1</th></tr>
+  <tr><td>Hep çoğunluk sınıfı</td><td>0.990</td><td>0.000</td><td>0.000</td><td>0.000</td></tr>
+  <tr><td>Lojistik regresyon</td><td>0.995</td><td>0.903</td><td>0.566</td><td>0.661</td></tr>
+  <tr><td>Lojistik regresyon + class_weight</td><td>0.927</td><td>0.176</td><td>0.930</td><td>0.282</td></tr>
+</table>
+
+<h2 id="yorum">5. Yorum ve sınırlılıklar</h2>
+<h3>Neden %99 doğruluk iyi değil?</h3>
+<p>Testteki 5000 işlemin yalnızca 50 tanesi sahtekârlık olduğu için, her işleme "normal" diyen model %99.0 doğruluk alır. Ancak bu model hiçbir sahtekârlığı yakalayamaz; duyarlılığı (recall) ve F1 değeri 0'dır. Doğruluk her doğru tahmini eşit saydığı için sonucu 4950 normal işlem belirler, sahtekârlıktaki hatalar görünmez. class_weight kullanan modelin doğruluğu %85.9 olsa da 50 sahtekârlıktan 47 tanesini yakalar; bedeli 704 yanlış alarmdır. Bu yüzden dengesiz veride doğruluğa tek başına bakılmaz; kesinlik (precision), duyarlılık, F1 ve confusion matrix birlikte okunur.</p>
+
+<h3>Gerçek model de tuzağa düşebilir</h3>
+<p>Ağırlıksız lojistik regresyon da %99 doğruluk aldı, ama 50 sahtekârlıktan yalnızca 3 tanesini yakaladı. Bunun nedeni, eğitimde her hatanın eşit sayılmasıdır: 150 sahtekârlığa karşı 14.850 normal işlem olduğunda model "normal" demeye yönelir.</p>
+
+<h3>class_weight ne kazandırdı, ne kaybettirdi?</h3>
+<p>Recall 10 tohumun 10'unda yükseldi (ortalama 0.566'dan 0.930'a). F1 ise 10 tohumun 10'unda düştü (ortalama 0.661'den 0.282'ye), çünkü yanlış alarmlar arttı. Tablo 1'deki küçük F1 artışı 42 tohumuna özgüdür ve genellenemez. Kaçan bir sahtekârlık, incelenecek bir yanlış alarmdan çok daha pahalıysa <code>class_weight</code> doğru seçimdir; yanlış alarm da pahalıysa daha küçük bir ağırlık gerekir.</p>
+
+<h3>Sınırlılıklar</h3>
+<ul>
+  <li>Veri sentetiktir; sayılar gerçek bir bankacılık sistemine taşınamaz.</li>
+  <li>Testte yalnızca 50 sahtekârlık var; tek bir tahmin recall'u 0.02 değiştirir.</li>
+  <li>Ana örnek zor bir veridir: ağırlıksız modelin recall değeri 42 tohumunda 0.06, 10 tohumun ortalamasında 0.566'dır.</li>
+  <li>Yalnızca lojistik regresyon denendi ve karar eşiği 0.5'te bırakıldı.</li>
+</ul>
+
+<h2 id="katman" class="yeni-sayfa">6. Katman, maliyet ve risk</h2>
+<h3>Hangi veri, hangi servis, hangi katman?</h3>
+<p>Veri sentetiktir. Proje hiçbir bulut servisi, ücretli API ya da API anahtarı kullanmaz; açık kaynak Python kütüphaneleriyle bilgisayarda çalışır. Proje yapay zekâ (model) katmanındadır: veriden karar veren bir model kurar ve başarısını ölçer. Bir bankada bu model, işlemleri kaydeden veri katmanıyla müşterinin gördüğü uygulama katmanı arasında çalışırdı. Buluta taşınacak olsaydı en uygun hizmet modeli PaaS olurdu: kod ve veri bizde kalır, sunucuyu ve işletim sistemini sağlayıcı yönetir. Birkaç saniyelik bir iş için sanal makine kiralamak (IaaS) gereksizdir.</p>
+
+<h3>Maliyet ne olur?</h3>
+<p>Hesaplama maliyeti 0 TL'dir: program bu bilgisayarda ilk çalıştırmada yaklaşık 18 saniye, sonrakilerde yaklaşık 3 saniye sürdü. Asıl maliyet modelin hatalarıdır. Kaçan bir sahtekârlık para kaybıdır; yanlış alarm ise bir çalışanın işlemi incelemesi ve müşterinin rahatsız olmasıdır.</p>
+<p class="tablo-adi">Tablo 3. Ağırlıksız ve ağırlıklı modelin hataları (tohum 42)</p>
+<table>
+  <tr><th>Model</th><th>Kaçan sahtekârlık (FN)</th><th>Yanlış alarm (FP)</th></tr>
+  <tr><td>Lojistik regresyon</td><td>47</td><td>3</td></tr>
+  <tr><td>Lojistik regresyon + class_weight</td><td>3</td><td>704</td></tr>
+  <tr><td>Fark</td><td>44 eksik</td><td>701 fazla</td></tr>
+</table>
+<p>class_weight ancak kaçan bir sahtekârlık, bir yanlış alarmdan 701 / 44 ≈ 16 kat daha pahalıysa toplamda daha ucuza gelir. 10 tohumda bu eşik 9.6 ile 70 kat arasında değişti; bu yüzden ağırlık, kurumun kendi maliyetlerine göre seçilmelidir.</p>
+
+<h3>Risk ve KVKK</h3>
+<ul>
+  <li><b>Projede kişisel veri yok.</b> Veri kodla üretildiği için hiçbir gerçek kişiyle ilişkili değildir; 6698 sayılı KVKK'nın 3. maddesindeki "kişisel veri" tanımına girmez. Depoda API anahtarı veya şifre yoktur.</li>
+  <li><b>Gerçek veriyle KVKK yükümlülükleri başlar.</b> Banka işlemleri kişisel veridir: açık rıza ya da kanundaki diğer şartlardan biri gerekir (madde 5), veri mümkünse anonim hâle getirilmeli (madde 3) ve korunmalıdır (madde 12). Yurt dışındaki bir bulut sunucusuna yüklenecekse yurt dışına aktarım kurallarına uyulmalıdır (madde 9).</li>
+  <li><b>Otomatik karar riski.</b> Model bir müşterinin kartını tek başına bloke ederse, kişi yalnızca otomatik sistemle verilen bu karara itiraz edebilir (madde 11/1-g). Bu yüzden alarmlara son kararı bir çalışan vermelidir; 704 yanlış alarm bu iş yükünü gösterir.</li>
+  <li><b>Model eskiyebilir.</b> Sahtekârlar zamanla davranış değiştirir; model düzenli olarak yeni veriyle yeniden ölçülmelidir.</li>
+</ul>
+<p style="font-size: 9.5pt; color: #555;">Kaynak: 6698 sayılı Kişisel Verilerin Korunması Kanunu, mevzuat.gov.tr/mevzuatmetin/1.5.6698.pdf (erişim: 23.12.2026).</p>
+
+</body>
+</html>
