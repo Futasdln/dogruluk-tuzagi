@@ -91,3 +91,13 @@ Erişim tarihi: 15.12.2026
 - [DummyClassifier](https://scikit-learn.org/stable/modules/generated/sklearn.dummy.DummyClassifier.html)
 - [LogisticRegression ve class_weight](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html)
 - [precision_score ve zero_division](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_score.html)
+
+Erişim tarihi: 23.12.2026
+
+- [train_test_split ve stratify](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html)
+- [accuracy_score](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.accuracy_score.html)
+- [recall_score](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.recall_score.html)
+- [f1_score](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.f1_score.html)
+- [confusion_matrix](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.confusion_matrix.html)
+- [ConfusionMatrixDisplay](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.ConfusionMatrixDisplay.html)
+- [6698 sayılı Kişisel Verilerin Korunması Kanunu](https://www.mevzuat.gov.tr/mevzuatmetin/1.5.6698.pdf) (raporun 6. bölümünde kullanıldı)
